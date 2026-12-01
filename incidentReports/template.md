@@ -1,134 +1,56 @@
-# Incident: YYYY-MM-DD HH-mm-ss
+# Incident: 2026-12-01 18-57-50
 
 ## Summary
+Between the time of 18:57 UTC and 19:10 UTC on 12-1-26, a pizza diner encountered not being able to place an order for pizza. The event was triggered by a pizza factory error at 18:57 UTC. The change caused pizza orders to not be fulfilled and return an error on our end.
 
-> [!NOTE]
-> Write a summary of the incident in a few sentences. Include what happened, why, the severity of the incident and how long the impact lasted.
+The event was detected by Grafana which sent out an alert to those oncall. The team started working on the event by looking through source code and error logs from the factory. This major incident affected 100% of users.
 
-```md
-**EXAMPLE**:
-
-Between the hour of {time range of incident, e.g. 15:45 and 16:35} on {DATE}, {NUMBER} users encountered {EVENT SYMPTOMS}. The event was triggered by a {CHANGE} at {TIME OF CHANGE THAT CAUSED THE EVENT}. The {CHANGE} contained {DESCRIPTION OF OR REASON FOR THE CHANGE, such as a change in code to update a system}.
-
-A bug in this code caused {DESCRIPTION OF THE PROBLEM}. The event was detected by {MONITORING SYSTEM}. The team started working on the event by {RESOLUTION ACTIONS TAKEN}. This {SEVERITY LEVEL} incident affected {X%} of users.
-
-There was further impact as noted by {e.g. NUMBER OF SUPPORT TICKETS SUBMITTED, SOCIAL MEDIA MENTIONS, CALLS TO ACCOUNT MANAGERS} were raised in relation to this incident.
-```
 
 ## Detection
+This incident was detected when the HTTP alert from Error Logs was triggered and Ashton was paged.
 
-> [!NOTE]
-> When did the team detect the incident? How did they know it was happening? How could we improve time-to-detection? Consider: How would we have cut that time by half?
-
-```md
-**EXAMPLE**:
-
-This incident was detected when the {ALERT TYPE} was triggered and {TEAM/PERSON} were paged.
-
-Next, {SECONDARY PERSON} was paged, because {FIRST PERSON} didn't own the service writing to the disk, delaying the response by {XX MINUTES/HOURS}.
-
-{DESCRIBE THE IMPROVEMENT} will be set up by {TEAM OWNER OF THE IMPROVEMENT} so that {EXPECTED IMPROVEMENT}.
-```
+An automatic system to alert the pizza factory of fulfillment errors will be set up by Ashton so that way such errors can be resolved without human interaction.
 
 ## Impact
+For ~13 minutes between 18:57 UTC and 19:10 UTC on 12/1/26, approximately all of JWT Pizza customers experienced not being able to place pizza orders.
 
-> [!NOTE]
-> Describe how the incident impacted internal and external users during the incident. Include how many support cases were raised.
+This incident affected 1 pizza diner (100% of users using the service at the time), who experienced pizza orders not being fulfilled.
 
-```md
-**EXAMPLE**:
-
-For {XXhrs XX minutes} between {XX:XX UTC and XX:XX UTC} on {MM/DD/YY}, {SUMMARY OF INCIDENT} our users experienced this incident.
-
-This incident affected {XX} customers (X% OF {SYSTEM OR SERVICE} USERS), who experienced {DESCRIPTION OF SYMPTOMS}.
-
-{XX NUMBER OF SUPPORT TICKETS AND XX NUMBER OF SOCIAL MEDIA POSTS} were submitted.
-```
+No social media reports or tickets were submitted, however, action was taken once errors started pouring in.
 
 ## Timeline
-
-> [!NOTE]
-> Detail the incident timeline. We recommend using UTC to standardize for timezones.
-> Include any notable lead-up events, any starts of activity, the first known impact, and escalations. Note any decisions or changed made, and when the incident ended, along with any post-impact events of note.
-
-```md
-**EXAMPLE**:
-
 All times are UTC.
+- _18:57_ - First failed fulfilment from pizza factory.
+- _18:58_ - Alert is triggered and forwarded to oncall engineers email.
+- _19:00_ - Oncall engineer sees email, begins to look through code and error logs on the backend.
+- _19:03_ - Oncall engineer parsing through pizza factory logs, notices large amount of errors pooling in there.
+- _19:05_ - Engineer finds error requests in Grafana factory logs, working on parsing through the body of the error
+- _19:07_ - Engineer clicks on a link in the body of the error, which leads to a page where the factory issue was said to be resolved.
+- _19:10_ - Users are able to order pizzas again.
+- _19:15_ - All systems are stable, alert is resolved, and pizza orders are being fulfilled by the pizza factory.
 
-- _11:48_ - K8S 1.9 upgrade of control plane is finished
-- _12:46_ - Upgrade to V1.9 completed, including cluster-auto scaler and the BuildEng scheduler instance
-- _14:20_ - Build Engineering reports a problem to the KITT Disturbed
-- _14:27_ - KITT Disturbed starts investigating failures of a specific EC2 instance (ip-203-153-8-204)
-- _14:42_ - KITT Disturbed cordons the node
-- _14:49_ - BuildEng reports the problem as affecting more than just one node. 86 instances of the problem show failures are more systemic
-- _15:00_ - KITT Disturbed suggests switching to the standard scheduler
-- _15:34_ - BuildEng reports 200 pods failed
-- _16:00_ - BuildEng kills all failed builds with OutOfCpu reports
-- _16:13_ - BuildEng reports the failures are consistently recurring with new builds and were not just transient.
-- _16:30_ - KITT recognize the failures as an incident and run it as an incident.
-- _16:36_ - KITT disable the Escalator autoscaler to prevent the autoscaler from removing compute to alleviate the problem.
-- _16:40_ - KITT confirms ASG is stable, cluster load is normal and customer impact resolved.
-```
 
 ## Response
+After receiving an alerting error email at 19:00 UTC, Ashton came online at that same time in Grafana, where the error was alerted from.
 
-> [!NOTE]
-> Who responded to the incident? When did they respond, and what did they do? Note any delays or obstacles to responding.
+This engineer has been working on the JWT Pizza service for the past few months, so he was able to work through the issue.
 
-```md
-**EXAMPLE**:
-
-After receiving a page at {XX:XX UTC}, {ON-CALL ENGINEER} came online at {XX:XX UTC} in {SYSTEM WHERE INCIDENT INFO IS CAPTURED}.
-
-This engineer did not have a background in the {AFFECTED SYSTEM} so a second alert was sent at {XX:XX UTC} to {ESCALATIONS ON-CALL ENGINEER} into the who came into the room at {XX:XX UTC}.
-```
 
 ## Root cause
+An error with a message containing 'chaos monkey' caused pizza orders to not be fulfilled on our side. Chaos monkey message popped up from starting the chaos testing on 11/30/26. We were only able to detect the error, but not automatically resolve.
 
-> [!NOTE]
-> Note the final root cause of the incident, the thing identified that needs to change in order to prevent this class of incident from happening again.
-
-```md
-**EXAMPLE**:
-
-A bug in connection pool handling led to leaked connections under failure conditions, combined with lack of visibility into connection state.
-```
+The pizza factory returned the chaos monkey message.
 
 ## Resolution
+By parsing through the error requests in our pizza factory logs, we were able to identify a link that reported the error to the factory and resolve the issue.
 
-> [!NOTE]
-> Describe how the service was restored and the incident was deemed over. Detail how the service was successfully restored and you knew how what steps you needed to take to recovery.
-> Depending on the scenario, consider these questions: How could you improve time to mitigation? How could you have cut that time by half?
-
-```md
-**EXAMPLE**:
-By Increasing the size of the BuildEng EC3 ASG to increase the number of nodes available to support the workload and reduce the likelihood of scheduling on oversubscribed nodes
-
-Disabled the Escalator autoscaler to prevent the cluster from aggressively scaling-down
-Reverting the Build Engineering scheduler to the previous version.
-```
+By looking through the pizza factory logs, we were able to identify the source of the issue and narrow it down to the error coming from the factory side.
 
 ## Prevention
+No other incidents have had the same root cause as this one.
 
-> [!NOTE]
-> Now that you know the root cause, can you look back and see any other incidents that could have the same root cause? If yes, note what mitigation was attempted in those incidents and ask why this incident occurred again.
-
-```md
-**EXAMPLE**:
-
-This same root cause resulted in incidents HOT-13432, HOT-14932 and HOT-19452.
-```
 
 ## Action items
+1. Automatically informing the pizza factory of future errors on their end. Ashton, by Dec 9, Github issue
+2. Keeping a log of incidents such as this one and writing up documentation on how to fix it. This will help prevent future issues from ocurring and faster responses on similar/same issues. Ashton, by Dec 9, docs issue.
 
-> [!NOTE]
-> Describe the corrective action ordered to prevent this class of incident in the future. Note who is responsible and when they have to complete the work and where that work is being tracked.
-
-```md
-**EXAMPLE**:
-
-1. Manual auto-scaling rate limit put in place temporarily to limit failures
-1. Unit test and re-introduction of job rate limiting
-1. Introduction of a secondary mechanism to collect distributed rate information across cluster to guide scaling effects
-```
